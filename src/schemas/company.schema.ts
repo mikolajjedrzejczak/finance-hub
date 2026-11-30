@@ -18,9 +18,14 @@ export const companySchema = z.object({
   phone: z.string().optional().or(z.literal('')),
   bankAccount: z
     .string()
-    .regex(/^[0-9]{9,18}$/, 'przykład: 635802010014976')
-    .optional()
-    .or(z.literal('')),
+    .transform((value) => value.replace(/\s/g, '').toUpperCase())
+    .pipe(
+      z.string().regex(
+        /^(?:[0-9]{9,18}|(?:PL)?[0-9]{26})?$/,
+        'Wpisz 26-cyfrowy numer rachunku, opcjonalnie z prefiksem PL, lub dotychczasowy numer od 9 do 18 cyfr',
+      ),
+    )
+    .optional(),
 });
 
 export type CompanyInput = z.infer<typeof companySchema>;

@@ -56,6 +56,7 @@ export function ServiceEditModal({
         <Input
           id="priceNet"
           type="number"
+          step="0.01"
           label="Cena Netto"
           register={register}
           error={errors.priceNet}
