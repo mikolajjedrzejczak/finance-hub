@@ -10,7 +10,7 @@ vi.mock('@/repositories/invoice.repository', () => ({
     create: vi.fn(),
     findByNumberAndCompanyId: vi.fn(),
     findAllByCompanyId: vi.fn(),
-    findByIdAndCompanyId: vi.fn(),
+    findByIdAndUserId: vi.fn(),
     updateStatus: vi.fn(),
     findLatestInDateRange: vi.fn(),
   },

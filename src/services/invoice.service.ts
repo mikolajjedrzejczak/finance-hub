@@ -188,15 +188,15 @@ export const invoiceService = {
   },
 
   async getInvoiceById(id: string, userId: string) {
-    const userCompany = await companyRepository.findDefaultForUser(userId);
-    if (!userCompany) return null;
-    return invoiceRepository.findByIdAndCompanyId(id, userCompany.id);
+    return invoiceRepository.findByIdAndUserId(id, userId);
   },
 
   async updateInvoiceStatus(id: string, status: string, userId: string) {
-    const userCompany = await companyRepository.findDefaultForUser(userId);
-    if (!userCompany) throw new NotFoundError('Nie znaleziono firmy');
-    return invoiceRepository.updateStatus(id, userCompany.id, status as InvoiceStatus);
+    if (!Object.hasOwn(InvoiceStatus, status)) {
+      throw new BadRequestError('Nieprawidłowy status faktury.');
+    }
+    const { count } = await invoiceRepository.updateStatus(id, userId, status as InvoiceStatus);
+    if (!count) throw new NotFoundError('Nie znaleziono faktury.');
   },
 
   async getNextInvoiceNumber(userId: string) {

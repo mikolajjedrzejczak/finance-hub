@@ -48,9 +48,9 @@ export const invoiceRepository = {
     });
   },
 
-  async updateStatus(id: string, companyId: string, status: InvoiceStatus) {
-    return prisma.invoice.update({
-      where: { id, companyId },
+  async updateStatus(id: string, userId: string, status: InvoiceStatus) {
+    return prisma.invoice.updateMany({
+      where: { id, userId },
       data: { status },
     });
   },
@@ -73,9 +73,9 @@ export const invoiceRepository = {
     });
   },
 
-  async findByIdAndCompanyId(id: string, companyId: string) {
+  async findByIdAndUserId(id: string, userId: string) {
     const invoice = await prisma.invoice.findFirst({
-      where: { id, companyId },
+      where: { id, userId },
       include: { items: true },
     });
 
