@@ -329,7 +329,7 @@ export function InvoiceForm({
                   <input
                     {...register(`items.${index}.quantity`)}
                     type="number"
-                    step="1"
+                    step="0.01"
                     className={`mt-1 block w-full rounded-md border px-3 py-2 text-sm bg-white ${
                       errors.items?.[index]?.quantity
                         ? 'border-red-500 bg-red-50'
@@ -374,7 +374,7 @@ export function InvoiceForm({
                     type="button"
                     onClick={() => remove(index)}
                     disabled={fields.length === 1}
-                    className="mb-1 rounded-md p-2 text-gray-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-20 transition-colors"
+                    className="mb-1 rounded-md p-2 text-gray-600 hover:bg-red-50 hover:text-red-600 disabled:opacity-20 transition-colors"
                     title="Usuń pozycję"
                   >
                     <Trash2 className="h-5 w-5" />

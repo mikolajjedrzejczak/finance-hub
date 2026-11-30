@@ -65,6 +65,7 @@ export function ServiceForm() {
             label="Cena Netto (PLN)"
             register={register}
             type="number"
+            step="0.01"
             error={errors.priceNet}
             required
           />

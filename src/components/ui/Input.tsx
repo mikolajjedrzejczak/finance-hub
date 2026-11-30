@@ -1,4 +1,3 @@
-import { step } from 'next/dist/experimental/testmode/playwright/step';
 import React from 'react';
 import {
   FieldError,
@@ -40,7 +39,7 @@ export default function Input<T extends FieldValues>({
           id={id}
           type={type}
           placeholder={placeholder}
-          step={step || ''}
+          step={step}
           {...register(id, {
             valueAsNumber: type === 'number',
           })}
