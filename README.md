@@ -18,11 +18,10 @@ Finance Hub is a web application for freelancers and small businesses in Poland 
 
 ### Invoices
 - Create and browse invoices with pagination, search, and filters
-- Invoice statuses: pending, paid, partially paid, overdue
+- Manually update an invoice’s status from the list or detail view (pending, paid, partially paid, or overdue)
 - Line items with VAT rates and optional link to service catalog
 - PDF export for individual invoices
 - CSV export with filters (year, month, status)
-- Payment tracking with multiple payment methods (transfer, cash, card, other)
 
 ### Clients
 - Client directory per company
@@ -105,6 +104,18 @@ AUTH_MICROSOFT_ENTRA_ID_TENANT_ID="your-tenant-id"
 npx prisma generate
 npx prisma db push
 ```
+
+### Optional demo data
+
+Use a separate local database for the demo. The seed deletes existing users, companies, clients, services, invoices, and payments from the database selected by `DATABASE_URL` before loading the examples.
+
+Set `SEED_PASSWORD` in your local `.env` to a password of your choice, then run:
+
+```bash
+npx prisma db seed
+```
+
+Sign in as `demo@example.com` with that password.
 
 ### Development
 
