@@ -5,7 +5,6 @@ import { ArrowLeft } from 'lucide-react';
 import { invoiceService } from '@/services/invoice.service';
 import { StatusSwitcher } from './StatusSwitcher';
 import { PdfButton } from '@/components/ui/PdfButtonts';
-import { CopyLinkButton } from '@/components/ui/CopyLinkButton';
 
 export default async function InvoiceDetailsPage({
   params,
@@ -39,7 +38,6 @@ export default async function InvoiceDetailsPage({
             invoiceId={invoice.id}
             currentStatus={invoice.status}
           />
-          <CopyLinkButton invoiceId={invoice.id} />
           <PdfButton
             filename={`Faktura_${invoice.number.replace(/\//g, '_')}`}
           />
