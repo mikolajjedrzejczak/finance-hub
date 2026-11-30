@@ -42,3 +42,14 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+
+# Local credentials and deployment artifacts
+.env.*
+!.env.example
+/deploy.zip
+/logs.zip
+/app_logs/
+*.tfstate
+*.tfstate.*
+.terraform/
