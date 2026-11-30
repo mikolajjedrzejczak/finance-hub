@@ -18,11 +18,10 @@ Finance Hub to aplikacja webowa dla freelancerów i małych firm w Polsce. Umoż
 
 ### Faktury
 - Tworzenie i przeglądanie faktur z paginacją, wyszukiwaniem i filtrami
-- Statusy: oczekująca, opłacona, częściowo opłacona, przeterminowana
+- Ręczna zmiana statusu faktury na liście lub w podglądzie (oczekująca, opłacona, częściowo opłacona lub zaległa)
 - Pozycje faktury z stawkami VAT i opcjonalnym powiązaniem z katalogiem usług
 - Eksport pojedynczej faktury do PDF
 - Eksport CSV z filtrami (rok, miesiąc, status)
-- Śledzenie płatności (przelew, gotówka, karta, inne)
 
 ### Klienci
 - Baza klientów przypisana do firmy
@@ -105,6 +104,18 @@ AUTH_MICROSOFT_ENTRA_ID_TENANT_ID="twoj-tenant-id"
 npx prisma generate
 npx prisma db push
 ```
+
+### Opcjonalne dane demonstracyjne
+
+Do demonstracji użyj osobnej lokalnej bazy. Przed wczytaniem przykładów skrypt usuwa dotychczasowych użytkowników oraz firmy, klientów, usługi, faktury i płatności z bazy wskazanej przez `DATABASE_URL`.
+
+W lokalnym pliku `.env` ustaw `SEED_PASSWORD` na wybrane przez siebie hasło, a następnie uruchom:
+
+```bash
+npx prisma db seed
+```
+
+Zaloguj się jako `demo@example.com`, używając tego hasła.
 
 ### Tryb deweloperski
 
