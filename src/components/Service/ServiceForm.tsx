@@ -1,47 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm, UseFormRegister } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { serviceSchema, type ServiceInput } from '@/schemas/service.schema';
 import { createServiceAction } from '@/app/actions/service.action';
-
-type FormInputProps = {
-  label: string;
-  id: keyof ServiceInput;
-  register: UseFormRegister<ServiceInput>;
-  error?: string;
-  type?: string;
-  placeholder?: string;
-  required?: boolean;
-  step?: string;
-};
-const FormInput = ({
-  label,
-  id,
-  register,
-  error,
-  type = 'text',
-  placeholder,
-  required,
-  step,
-}: FormInputProps) => (
-  <div>
-    <label htmlFor={id} className="block text-xs font-medium text-gray-700">
-      {label} {required && <span className="text-red-500">*</span>}
-    </label>
-    <input
-      id={id}
-      type={type}
-      step={step}
-      placeholder={placeholder}
-      {...register(id)}
-      className={`mt-1 block w-full text-black px-3 py-2 text-sm rounded-md shadow-sm border focus:outline-none focus:ring-1 ${error ? 'border-red-500 focus:border-red-500' : 'border-gray-300 focus:border-blue-500'}`}
-    />
-    {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
-  </div>
-);
+import Input from '../ui/Input';
 
 export function ServiceForm() {
   const router = useRouter();
@@ -60,6 +25,7 @@ export function ServiceForm() {
   const onSubmit = async (data: ServiceInput) => {
     setServerError(null);
     const result = await createServiceAction(data);
+    console.log(result);
     if (result.error) setServerError(result.error);
     else if (result.success) {
       reset();
@@ -80,30 +46,35 @@ export function ServiceForm() {
         )}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-5">
           <div className="md:col-span-2">
-            <FormInput
+            <Input
               id="name"
               label="Nazwa usługi / produktu"
               register={register}
-              error={errors.name?.message}
+              error={errors.name}
               required
             />
           </div>
-          <FormInput
+          <Input
+            id="description"
+            label="Opis usługi"
+            register={register}
+            error={errors.description}
+          />
+          <Input
             id="priceNet"
-            type="number"
-            step="0.01"
             label="Cena Netto (PLN)"
             register={register}
-            error={errors.priceNet?.message}
+            type="number"
+            error={errors.priceNet}
             required
           />
-          <FormInput
+          <Input
             id="vatRate"
-            type="number"
-            step="1"
             label="Stawka VAT (%)"
             register={register}
-            error={errors.vatRate?.message}
+            type="number"
+            step="1"
+            error={errors.vatRate}
             required
           />
         </div>
@@ -111,7 +82,7 @@ export function ServiceForm() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-md bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:bg-blue-300"
+            className="rounded-md bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:bg-blue-300 cursor-pointer"
           >
             {isSubmitting ? 'Dodawanie...' : 'Dodaj do katalogu'}
           </button>

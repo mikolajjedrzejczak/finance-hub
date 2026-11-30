@@ -1,23 +1,30 @@
 import { auth } from '@/auth';
 import { redirect } from 'next/navigation';
-import { clientService } from '@/services/client.service';
-import { catalogService } from '@/services/service.service';
-import { invoiceService } from '@/services/invoice.service';
-import { companyRepository } from '@/repositories/company.repository';
 import { InvoiceForm } from '@/components/Invoice/InvoiceForm';
 import { InvoicesTable } from '@/components/Invoice/InvoiceTable';
+import { getInvoicePageData } from './data';
+import { invoiceService } from '@/services/invoice.service';
 
 export const dynamic = 'force-dynamic';
 
-export default async function InvoicesPage() {
+export default async function InvoicesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    query?: string;
+    status?: string;
+    startDate?: string;
+    endDate?: string;
+    page?: string;
+  }>;
+}) {
   const session = await auth();
   if (!session?.user?.id) redirect('/login');
 
-  const userCompany = await companyRepository.findDefaultForUser(
-    session.user.id,
-  );
+  const resolvedSearchParams = await searchParams;
+  const data = await getInvoicePageData(session.user.id);
 
-  if (!userCompany) {
+  if (!data) {
     return (
       <div className="w-full h-screen flex flex-col items-center justify-center text-center ">
         <h2 className="text-xl font-bold">Brak skonfigurowanej firmy</h2>
@@ -29,33 +36,19 @@ export default async function InvoicesPage() {
     );
   }
 
-  const rawClients = await clientService.getClients(session.user.id);
-  const rawServices = await catalogService.getServices(session.user.id);
-  const rawInvoices = await invoiceService.getInvoices(session.user.id);
-  const nextInvoiceNumber = await invoiceService.getNextInvoiceNumber(
-    session.user.id,
-  );
-
-  const services = rawServices.map((s) => ({
-    ...s,
-    priceNet: Number(s.priceNet),
-    vatRate: Number(s.vatRate),
-  }));
-
-  const serializedInvoices = rawInvoices.map((inv) => ({
-    id: inv.id,
-    number: inv.number,
-    issueDate: inv.issueDate.toISOString().split('T')[0],
-    totalGross: Number(inv.totalGross),
-    status: inv.status,
-    client: {
-      name: inv.client.name,
-      nip: inv.client.nip,
-    },
-  }));
+  const tableResult = await invoiceService.getPaginatedInvoices({
+    userId: session.user.id,
+    companyId: data.companyId,
+    query: resolvedSearchParams.query,
+    page: Number(resolvedSearchParams.page) || 1,
+    status: resolvedSearchParams.status,
+    startDate: resolvedSearchParams.startDate,
+    endDate: resolvedSearchParams.endDate,
+    pageSize: 10,
+  });
 
   return (
-    <div className="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">
+    <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8 space-y-10">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Faktury</h1>
         <p className="text-sm text-gray-600">
@@ -63,7 +56,7 @@ export default async function InvoicesPage() {
         </p>
       </div>
 
-      {rawClients.length === 0 ? (
+      {data.clients.length === 0 ? (
         <div className="rounded-xl bg-white p-8 text-center shadow-sm border border-gray-100">
           <h2 className="text-lg font-bold">Brak klientów</h2>
           <p className="text-sm text-gray-500 mt-1">
@@ -74,14 +67,17 @@ export default async function InvoicesPage() {
       ) : (
         <>
           <InvoiceForm
-            clients={rawClients}
-            services={services}
-            nextInvoiceNumber={nextInvoiceNumber}
+            clients={data.clients}
+            services={data.services}
+            nextInvoiceNumber={data.nextInvoiceNumber}
           />
 
           <InvoicesTable
-            invoices={serializedInvoices}
-            companyId={userCompany.id}
+            invoices={tableResult.invoices}
+            companyId={data.companyId}
+            totalPages={tableResult.totalPages}
+            totalCount={tableResult.totalCount}
+            currentPage={tableResult.currentPage}
           />
         </>
       )}

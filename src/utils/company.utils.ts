@@ -1,15 +1,18 @@
-import { Prisma } from '@prisma/client';
+import { InvoiceDisplay } from '@/types/invoice.type';
+import { InvoiceStatus, Prisma } from '@prisma/client';
 
 type RawInvoiceWithClient = {
   id: string;
   number: string;
   issueDate: Date;
   totalGross: Prisma.Decimal | number | string;
-  status: string;
+  status: InvoiceStatus;
   client: { name: string; nip: string };
 };
 
-export function serializeInvoices(invoices: RawInvoiceWithClient[]) {
+export function serializeInvoices(
+  invoices: RawInvoiceWithClient[],
+): InvoiceDisplay[] {
   return invoices.map((inv) => ({
     id: inv.id,
     number: inv.number,
@@ -23,7 +26,9 @@ export function serializeInvoices(invoices: RawInvoiceWithClient[]) {
   }));
 }
 
-export function calculateSingleCompanyKPIs(serializedInvoices: ReturnType<typeof serializeInvoices>) {
+export function calculateSingleCompanyKPIs(
+  serializedInvoices: ReturnType<typeof serializeInvoices>,
+) {
   return serializedInvoices.reduce(
     (acc, inv) => {
       acc.total += inv.totalGross;

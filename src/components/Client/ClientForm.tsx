@@ -6,8 +6,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import Input from '../ui/Input';
 import { fetchCompanyFromGusAction } from '@/app/actions/gus.actions';
+import Input from '../ui/Input';
 
 export function ClientForm() {
   const router = useRouter();
@@ -59,6 +59,7 @@ export function ClientForm() {
   };
 
   const onSubmit = async (data: ClientInput) => {
+    console.log(123);
     setServerError(null);
     const result = await createClientAction(data);
 
@@ -86,55 +87,61 @@ export function ClientForm() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
           <div className="md:col-span-2">
             <Input
-              title="Nazwa firmy / Imię i nazwisko"
-              config={register("name")}
-              errors={errors.name}
-              important
+              id="name"
+              label="Nazwa firmy / Imię i nazwisko"
+              register={register}
+              error={errors.name}
+              required
             />
           </div>
           <Input
-            title="NIP"
-            config={register("nip")}
-            errors={errors.nip}
-            important
+            id="nip"
+            label="NIP"
+            register={register}
+            error={errors.nip}
+            required
             actionButton={
               <button
                 type="button"
                 onClick={handleFetchGus}
-                disabled={isFetchingGus}
-                className="inline-flex py-2 items-center justify-center rounded-md border  border-gray-300 bg-gray-50 px-3 text-sm font-medium text-blue-600 hover:bg-gray-100 disabled:text-gray-400"
+                disabled={isFetchingGus || isSubmitting}
+                className="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-50 px-3 text-sm font-medium text-blue-600 hover:bg-gray-100 disabled:text-gray-400"
               >
-                {isFetchingGus ? 'Szukam...' : 'Pobierz'}
+                {isFetchingGus ? 'Szukam...' : 'GUS'}
               </button>
             }
           />
           <Input
+            id="email"
             type="email"
-            title="Adres e-mail"
-            config={register("email")}
-            errors={errors.email}
+            label="Adres e-mail"
+            register={register}
+            error={errors.email}
           />
 
           <div className="md:col-span-2">
             <Input
-              title="Ulica i numer"
-              config={register("address")}
-              errors={errors.address}
-              important
+              id="address"
+              label="Ulica i numer"
+              register={register}
+              error={errors.address}
+              required
             />
           </div>
           <Input
-            title="Kod pocztowy"
+            id="postal"
+            label="Kod pocztowy"
             placeholder="00-000"
-            config={register("postal")}
-            errors={errors.postal}
-            important
+            register={register}
+            error={errors.postal}
+            required
           />
           <Input
-            title="Miasto"
-            config={register("city")}
-            errors={errors.city}
-            important
+            id="city"
+            label="Miasto"
+            register={register}
+            error={errors.city}
+            required
           />
         </div>
 

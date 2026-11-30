@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "linux-musl-openssl-3.0.x"]
 }
 
 datasource db {
@@ -15,9 +16,9 @@ enum InvoiceStatus {
 
 enum Currency {
   PLN
-  EUR
-  USD
-  GBP
+  // EUR
+  // USD
+  // GBP
 }
 
 enum PaymentMethod {
@@ -92,11 +93,11 @@ model Invoice {
   sellerCity        String
   sellerBankAccount String?
 
-  buyerName         String
-  buyerNip          String
-  buyerAddress      String
-  buyerPostal       String
-  buyerCity         String
+  buyerName    String
+  buyerNip     String
+  buyerAddress String
+  buyerPostal  String
+  buyerCity    String
 
   userId    String
   clientId  String
@@ -125,7 +126,7 @@ model InvoiceItem {
   vatRate     Decimal @db.Decimal(5, 2)
 
   serviceId String?
-  service   Service? @relation(fields: [serviceId], references: [id])
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
 
   invoiceId String
   invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)

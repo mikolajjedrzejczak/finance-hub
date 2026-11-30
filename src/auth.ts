@@ -1,10 +1,12 @@
 import NextAuth from 'next-auth';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import CredentialsProvider from 'next-auth/providers/credentials';
+import MicrosoftEntraID from 'next-auth/providers/microsoft-entra-id';
 import bcrypt from 'bcryptjs';
 
 import { authConfig } from '@/auth.config';
 import prisma from './lib/prisma';
+import { DomainError } from './errors/domain.errors';
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -19,7 +21,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          throw new Error('Brakujące dane logowania');
+          throw new DomainError('Brakujące dane logowania');
         }
 
         const user = await prisma.user.findUnique({
@@ -27,7 +29,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
 
         if (!user || !user.password) {
-          throw new Error('Nieprawidłowy e-mail lub hasło');
+          throw new DomainError('Nieprawidłowy e-mail lub hasło');
         }
 
         const isPasswordValid = await bcrypt.compare(
@@ -36,7 +38,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         );
 
         if (!isPasswordValid) {
-          throw new Error('Nieprawidłowy e-mail lub hasło');
+          throw new DomainError('Nieprawidłowy e-mail lub hasło');
         }
 
         return {
@@ -46,5 +48,51 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         };
       },
     }),
+    MicrosoftEntraID({
+      clientId: process.env['AUTH_MICROSOFT_ENTRA_ID']!,
+      clientSecret: process.env['AUTH_MICROSOFT_ENTRA_ID_SECRET']!,
+      issuer: 'https://login.microsoftonline.com/common/v2.0',
+    }),
   ],
+  callbacks: {
+    ...authConfig.callbacks,
+    signIn: async ({ user, account, profile }) => {
+      if (account?.provider === 'microsoft-entra-id') {
+        const existingUser = await prisma.user.findUnique({
+          where: { email: user.email! },
+          include: { accounts: true },
+        });
+
+        if (existingUser) {
+          const hasMicrosoftAccount = existingUser.accounts.some(
+            (acc) => acc.provider === 'microsoft-entra-id',
+          );
+
+          if (!hasMicrosoftAccount) {
+            await prisma.account.create({
+              data: {
+                userId: existingUser.id,
+                type: account.type,
+                provider: account.provider,
+                providerAccountId: account.providerAccountId,
+                access_token: account.access_token,
+                expires_at: account.expires_at,
+                token_type: account.token_type,
+                scope: account.scope,
+                id_token: account.id_token,
+              },
+            });
+          }
+        } else {
+          await prisma.user.create({
+            data: {
+              email: user.email!,
+              name: user.name || (profile as any)?.name,
+            },
+          });
+        }
+      }
+      return true;
+    },
+  },
 });

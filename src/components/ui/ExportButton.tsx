@@ -2,6 +2,7 @@
 
 import { Download, ChevronDown } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
+import { DomainError } from '@/errors/domain.errors';
 
 export function ExportButton({ companyId }: { companyId: string }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -9,13 +10,12 @@ export function ExportButton({ companyId }: { companyId: string }) {
   const menuRef = useRef<HTMLDivElement>(null);
 
   const currentYear = new Date().getFullYear();
-  const currentMonth = new Date().getMonth() + 1; // 1-12
+  const currentMonth = new Date().getMonth() + 1;
 
   const [year, setYear] = useState(currentYear.toString());
   const [month, setMonth] = useState(currentMonth.toString());
   const [status, setStatus] = useState('ALL');
 
-  // Zamknięcie po kliknięciu na zewnątrz
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
@@ -26,7 +26,6 @@ export function ExportButton({ companyId }: { companyId: string }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Obsługa eksportu przez fetch, by mieć prawdziwy stan ładowania
   const handleExport = async () => {
     setIsExporting(true);
 
@@ -43,33 +42,27 @@ export function ExportButton({ companyId }: { companyId: string }) {
       );
 
       if (!response.ok) {
-        throw new Error('Błąd podczas generowania pliku');
+        throw new DomainError('Błąd podczas generowania pliku');
       }
 
-      // Pobranie pliku jako Blob
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
 
-      // Tworzenie tymczasowego linku do pobrania
       const link = document.createElement('a');
       link.href = url;
 
-      // Jeśli twój serwer zwraca nagłówek Content-Disposition z nazwą,
-      // przeglądarka i tak jej użyje. To jest fallback:
       link.download = `eksport_${year}_${month}.csv`;
 
       document.body.appendChild(link);
       link.click();
 
-      // Sprzątanie po pobraniu
       link.remove();
       window.URL.revokeObjectURL(url);
       setIsOpen(false);
     } catch (error) {
       console.error('Błąd eksportu:', error);
-      // Tutaj w przyszłości możesz dodać notyfikację (toast) o błędzie
     } finally {
-      setIsExporting(false); // Zdjęcie loadingu zawsze po faktycznym zakończeniu
+      setIsExporting(false);
     }
   };
 
@@ -112,12 +105,13 @@ export function ExportButton({ companyId }: { companyId: string }) {
                   onChange={(e) => setMonth(e.target.value)}
                   className="w-full text-sm border border-gray-200 rounded-md py-1.5 px-2 focus:ring-2 focus:ring-green-500 outline-none"
                 >
+                  <option value="ALL">Cały rok</option>
+
                   {Array.from({ length: 12 }).map((_, i) => {
                     const date = new Date(2024, i, 1);
                     const monthName = date.toLocaleString('pl-PL', {
                       month: 'long',
                     });
-                    // Powiększamy pierwszą literę (np. styczeń -> Styczeń)
                     const capitalizedMonth =
                       monthName.charAt(0).toUpperCase() + monthName.slice(1);
 

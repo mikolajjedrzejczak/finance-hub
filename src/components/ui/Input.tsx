@@ -1,40 +1,54 @@
-import { ClientInput } from '@/schemas/client.schema';
-import { UseFormRegister } from 'react-hook-form';
+import { step } from 'next/dist/experimental/testmode/playwright/step';
+import React from 'react';
+import {
+  FieldError,
+  FieldValues,
+  Path,
+  UseFormRegister,
+} from 'react-hook-form';
 
-interface InputProps {
-  title: string;
-  type?: string;
-  config: any;
+type InputProps<T extends FieldValues> = {
+  id: Path<T>;
+  label: string;
+  register: UseFormRegister<T>;
+  error?: FieldError | undefined;
+  type?: React.HTMLInputTypeAttribute;
+  step?: string;
   placeholder?: string;
-  important?: boolean;
-  errors?: any;
+  required?: boolean;
   actionButton?: React.ReactNode;
-}
+};
 
-export default function Input({
-  title,
+export default function Input<T extends FieldValues>({
+  label,
+  id,
+  register,
+  error,
   type = 'text',
-  config,
-  placeholder = '',
-  important,
-  errors,
+  step,
+  placeholder,
+  required,
   actionButton,
-}: InputProps) {
+}: InputProps<T>) {
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700">
-        {title} {important && <span className="text-red-700">*</span>}
+      <label htmlFor={id} className="block text-xs font-medium text-gray-700">
+        {label} {required && <span className="text-red-500">*</span>}
       </label>
-      <div className="mt-1 flex items-center justify-center gap-1 rounded-md">
+      <div className="mt-1 flex rounded-md shadow-sm">
         <input
-          {...config}
+          id={id}
           type={type}
-          className="text-black mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           placeholder={placeholder}
+          step={step || ''}
+          {...register(id, {
+            valueAsNumber: type === 'number',
+          })}
+          className={`block w-full text-black px-3 py-2 text-sm border focus:outline-none focus:ring-1 ${actionButton ? 'rounded-l-md border-r-0' : 'rounded-md'} ${error ? 'border-red-500 focus:border-red-500' : 'border-gray-300 focus:border-blue-500'}`}
         />
         {actionButton}
       </div>
-      {errors && <p className="mt-1 text-sm text-red-600">{errors.message}</p>}
+      {error && <p className="mt-1 text-xs text-red-600">{error.message}</p>}
     </div>
   );
 }
