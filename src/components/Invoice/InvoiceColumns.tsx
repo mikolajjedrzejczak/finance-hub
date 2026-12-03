@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ColumnDef } from '../DataTable';
 import { StatusSwitcher } from '@/app/(dashboard)/invoices/[id]/StatusSwitcher';
 import { InvoiceDisplay } from '@/types/invoice.type';
+import { CopyLinkButton } from '@/components/ui/CopyLinkButton';
 
 export const invoiceColumns: ColumnDef<InvoiceDisplay>[] = [
   {
@@ -59,5 +60,10 @@ export const invoiceColumns: ColumnDef<InvoiceDisplay>[] = [
         showLabel={false}
       />
     ),
+  },
+  {
+    header: 'Akcje',
+    sortable: false,
+    cell: (inv) => <CopyLinkButton invoiceId={inv.id} />,
   },
 ];
